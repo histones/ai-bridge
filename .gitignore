@@ -1,0 +1,8 @@
+.gradle/
+build/
+run/
+.idea/
+*.iml
+out/
+stenos_ai_bridge*.json
+src/main/resources/assets/stenos_ai_bridge/models/**/*.bin

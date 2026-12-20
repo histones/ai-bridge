@@ -1,0 +1,86 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'ploceus' version "${ploceus_version}"
+}
+
+def edition = (findProperty('edition') ?: 'all').toString().toLowerCase()
+if (!(edition in ['all', 'cloud', 'local', 'qwen'])) {
+	throw new GradleException("Invalid edition '${edition}'. Use all, cloud, local, or qwen.")
+}
+
+version = "${project.mod_version}-${edition}+mc${project.minecraft_version}"
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	maven {
+		name = 'Modrinth'
+		url = 'https://api.modrinth.com/maven'
+	}
+	maven {
+		name = 'Polyfrost'
+		url = 'https://repo.polyfrost.org/releases'
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	mappings ploceus.featherMappings(project.feather_build)
+
+	compileOnly("org.polyfrost.oneconfig:config:1.12.1") { transitive = false }
+	compileOnly("org.polyfrost.oneconfig:config-impl:1.12.1") { transitive = false }
+	compileOnly("org.polyfrost.oneconfig:ui:1.12.1") { transitive = false }
+}
+
+def editionDesc = [
+	all  : "Client-side AI chat bridge for 1.8.9 Ornithe/OneClient with cloud APIs and bundled offline models (Qwen2.5-0.5B & SmolLM2-135M).",
+	cloud: "Client-side AI chat bridge for 1.8.9 Ornithe/OneClient cloud APIs (Gemini, OpenAI, Claude, Groq, OpenRouter, xAI, Ollama).",
+	local: "Client-side offline AI chat mod for 1.8.9 Ornithe/OneClient with bundled pure-Java Qwen2.5-0.5B and SmolLM2-135M.",
+	qwen : "Client-side offline AI chat mod for 1.8.9 Ornithe/OneClient with bundled pure-Java Qwen2.5-0.5B."
+][edition]
+
+processResources {
+	inputs.property "version", project.version
+	inputs.property "edition", edition
+	inputs.property "description", editionDesc
+
+	filesMatching(["fabric.mod.json", "assets/stenos_ai_bridge/edition.txt"]) {
+		expand "version": inputs.properties.version, "edition": edition, "description": editionDesc
+	}
+
+	if (edition == 'cloud') {
+		exclude "assets/stenos_ai_bridge/models/**"
+	} else if (edition == 'qwen') {
+		exclude "assets/stenos_ai_bridge/models/smol/**"
+	}
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+	options.encoding = "UTF-8"
+}
+
+tasks.named('jar', Jar) {
+	if (edition != 'cloud') {
+		entryCompression = ZipEntryCompression.STORED
+	}
+}
+
+tasks.named('remapJar') {
+	doLast {
+		long size = archiveFile.get().asFile.length()
+		long maxBytes = edition == 'cloud' ? (1024L * 1024L)
+				: (edition == 'qwen' ? 400L * 1024L * 1024L : 512L * 1024L * 1024L)
+		if (size >= maxBytes) {
+			throw new GradleException("JAR is ${size} bytes, exceeding limit ${maxBytes} for edition '${edition}'")
+		}
+	}
+}
