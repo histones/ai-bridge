@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "stenos_ai_bridge",
+	"version": "${version}",
+	"name": "Steno's AI Bridge",
+	"description": "${description}",
+	"authors": [
+		"Steno"
+	],
+	"license": "MIT",
+	"icon": "assets/stenos_ai_bridge/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.stenos_ai_bridge.StenosAiBridge"
+		]
+	},
+	"mixins": [
+		"stenos_ai_bridge.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
