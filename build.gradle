@@ -21,10 +21,10 @@ dependencies {
 }
 
 def editionDesc = [
-	all  : "Client-side AI chat bridge with cloud APIs (Gemini, OpenAI, Claude, Groq, OpenRouter, xAI, Ollama) and bundled offline models (Qwen2.5-0.5B & SmolLM2-135M).",
-	cloud: "Client-side AI chat bridge for cloud APIs (Gemini, OpenAI, Claude, Groq, OpenRouter, xAI, Ollama, custom OpenAI endpoints).",
-	local: "Client-side offline AI chat mod with bundled pure-Java Qwen2.5-0.5B and SmolLM2-135M models.",
-	qwen : "Client-side offline AI chat mod with bundled pure-Java Qwen2.5-0.5B."
+	all  : "Clientside AI chatbot with local (offline) models and frontier/cloud models",
+	cloud: "Clientside AI chatbot bridge for cloud models",
+	local: "Clientside AI chatbot with local (offline) models",
+	qwen : "Clientside AI chatbot with local (offline) Qwen2.5-0.5B"
 ][edition]
 
 processResources {

@@ -7,6 +7,11 @@
 	"authors": [
 		"Steno"
 	],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/ai-bridge",
+		"sources": "https://github.com/histones/ai-bridge",
+		"issues": "https://github.com/histones/ai-bridge/issues"
+	},
 	"license": "MIT",
 	"icon": "assets/stenos_ai_bridge/icon.png",
 	"environment": "client",
@@ -23,5 +28,13 @@
 		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"links": {
+				"modmenu.wiki": "https://github.com/histones/ai-bridge/wiki",
+				"modmenu.modrinth": "https://modrinth.com/mod/ai-bridge"
+			}
+		}
 	}
 }
